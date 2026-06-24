@@ -1,0 +1,344 @@
+/* =============================================
+   hobbies.css — Taylor Arave Ski Page
+   ============================================= */
+
+/* 1. FONT FAMILIES & BASE */
+:root {
+    --bg-start: #0f2027;
+    --bg-mid:   #203a43;
+    --bg-end:   #2c5364;
+    --card:     rgba(255, 255, 255, 0.93);
+    --ink:      #13212d;
+    --ink-soft: #4a5568;
+    --accent:   #ff8a5b;
+    --accent-2: #2f80ed;
+    --danger:   #c0392b;
+    --shadow:   0 20px 60px rgba(0,0,0,0.22);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    color: var(--ink);
+    background: linear-gradient(135deg, var(--bg-start), var(--bg-mid) 48%, var(--bg-end));
+    background-attachment: fixed;
+}
+
+/* 2. HEADINGS — font family + color */
+h1, h2, h3 {
+    font-family: 'Playfair Display', serif;
+    margin-top: 0;
+    line-height: 1.15;
+    color: var(--ink);
+}
+
+h1 {
+    font-size: clamp(2.6rem, 6vw, 4.2rem);
+    color: #ffffff;
+    margin-bottom: 0.5rem;
+}
+
+h2 {
+    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+    color: var(--ink);
+    margin-bottom: 0.75rem;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 0.4rem;
+    display: inline-block;
+}
+
+h3 {
+    font-size: 1.15rem;
+    margin-top: 1.75rem;
+    margin-bottom: 0.5rem;
+    color: var(--accent-2);
+}
+
+/* 3. HERO DIV */
+.hero {
+    background:
+        radial-gradient(circle at top left, rgba(255,138,91,0.3), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(47,128,237,0.25), transparent 35%),
+        linear-gradient(160deg, #0a1628 0%, #1a3a4a 60%, #0f2535 100%);
+    padding: clamp(4rem, 12vw, 7rem) 2rem clamp(3rem, 8vw, 5rem);
+    text-align: center;
+}
+
+.hero-inner {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.eyebrow {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 0.75rem;
+}
+
+/* 4. ACCENT COLOR */
+.accent { color: var(--accent); }
+
+.hero-sub {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.75);
+    max-width: 500px;
+    margin: 0.75rem auto 2rem;
+    line-height: 1.7;
+}
+
+/* BUTTON */
+.btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    padding: 0.7rem 1.8rem;
+    border-radius: 50px;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+}
+.btn:hover {
+    background: #e8734a;
+    transform: translateY(-2px);
+}
+
+/* MAIN CONTAINER */
+main {
+    max-width: 860px;
+    margin: -2rem auto 2rem;
+    padding: 0 1.25rem 2rem;
+}
+
+/* 5. SECTION DIVS — positioning and styling blocks */
+.section {
+    background: var(--card);
+    border-radius: 20px;
+    padding: clamp(1.5rem, 5vw, 2.5rem) clamp(1.5rem, 5vw, 2.75rem);
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+}
+
+.section p {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--ink-soft);
+    margin-bottom: 1rem;
+}
+
+/* HORROR SECTION DIV — distinct styling */
+.horror {
+    background: #1a0a0a;
+    border-left: 5px solid var(--danger);
+}
+
+.horror h2 {
+    color: #e74c3c;
+    border-bottom-color: #e74c3c;
+}
+
+.horror p {
+    color: #d0bfbf;
+}
+
+.horror p strong {
+    color: #e74c3c;
+}
+
+/* BACK TO TOP */
+.back-top {
+    text-align: center;
+    background: transparent;
+    box-shadow: none;
+    padding: 0.5rem;
+}
+
+/* LISTS */
+.stats-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.75rem 0;
+}
+.stats-list li {
+    padding: 0.55rem 0.75rem;
+    border-left: 3px solid var(--accent-2);
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    background: rgba(47,128,237,0.05);
+    border-radius: 0 6px 6px 0;
+}
+.stats-list li strong {
+    color: var(--ink);
+    font-size: 1.1rem;
+    margin-right: 0.35rem;
+}
+
+/* NESTED LIST (ordered + unordered) */
+.nested-list {
+    padding-left: 1.25rem;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    line-height: 1.8;
+}
+.nested-list > li {
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+.nested-list > li > ul {
+    font-weight: 400;
+    color: var(--ink-soft);
+    margin-top: 0.2rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+}
+
+/* RESORT GRID DIV */
+.resort-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+
+.resort-card {
+    background: #f0f4fa;
+    border: 1px solid #dde3ef;
+    border-radius: 12px;
+    padding: 1.1rem 0.75rem;
+    text-align: center;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+.resort-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(47,128,237,0.15);
+}
+.resort-card img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    margin-bottom: 0.5rem;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+.resort-name {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--ink);
+}
+.resort-state {
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    margin-top: 0.15rem;
+}
+
+/* HORIZONTAL BAR CHART */
+.chart-wrap { margin-top: 1.25rem; }
+
+.chart {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.chart-bar-group {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.bar-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: right;
+    line-height: 1.3;
+}
+.bar-label span {
+    font-weight: 400;
+    color: var(--ink-soft);
+    font-size: 0.72rem;
+}
+
+.bar-track {
+    background: #e8edf5;
+    border-radius: 99px;
+    height: 38px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    border-radius: 99px;
+    display: flex;
+    align-items: center;
+    padding-left: 1rem;
+    transition: width 1s ease;
+}
+.bar-1 { background: linear-gradient(90deg, #2f80ed, #56a3f5); }
+.bar-2 { background: linear-gradient(90deg, #ff8a5b, #ffb347); }
+.bar-3 { background: linear-gradient(90deg, #1f3f7a, #3565a8); }
+
+.bar-val {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+}
+
+.chart-note {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    margin-top: 0.75rem;
+    font-style: italic;
+}
+
+/* VIDEO */
+.video-wrap {
+    margin-top: 1.25rem;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(19,33,45,0.2);
+}
+.video-wrap iframe {
+    width: 100%;
+    min-height: 360px;
+    border: 0;
+    display: block;
+}
+
+/* TABLEAU */
+.tableau-wrap {
+    margin-top: 1.25rem;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #dde3ef;
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    padding: 1.5rem;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.8rem;
+    font-family: 'Space Grotesk', sans-serif;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+    .chart-bar-group { grid-template-columns: 90px 1fr; }
+    .resort-grid { grid-template-columns: repeat(2, 1fr); }
+}

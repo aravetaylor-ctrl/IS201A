@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Powder Day — Ski Runner</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0a1628;
+    font-family: 'Space Grotesk', sans-serif;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    letter-spacing: 0.02em;
+    margin-bottom: 0.25rem;
+    color: #fff;
+  }
+
+  .subtitle {
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 1.1rem;
+  }
+
+  #game-wrapper {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.08), 0 30px 80px rgba(0,0,0,0.5);
+  }
+
+  canvas {
+    display: block;
+    background: #e8f0f8;
+  }
+
+  /* HUD overlaid on canvas */
+  #hud {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 14px 18px;
+    pointer-events: none;
+  }
+
+  .hud-box {
+    background: rgba(10,22,40,0.55);
+    backdrop-filter: blur(6px);
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #fff;
+    line-height: 1.5;
+  }
+
+  .hud-label {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    display: block;
+  }
+
+  #powder-bar-wrap {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  #powder-label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+  }
+
+  #powder-bar-bg {
+    width: 140px;
+    height: 7px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  #powder-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #56b4e9, #a8d8f0);
+    border-radius: 99px;
+    transition: width 0.1s;
+  }
+
+  /* OVERLAY screens */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(8, 18, 35, 0.82);
+    backdrop-filter: blur(4px);
+    border-radius: 16px;
+    gap: 0.6rem;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .overlay h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  .overlay p {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.6);
+    max-width: 280px;
+    line-height: 1.6;
+  }
+
+  .overlay .big-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: #ff8a5b;
+    line-height: 1;
+  }
+
+  .overlay .score-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-top: -0.3rem;
+  }
+
+  .play-btn {
+    margin-top: 0.5rem;
+    background: #ff8a5b;
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+    border: none;
+    border-radius: 50px;
+    padding: 0.65rem 2.2rem;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .play-btn:hover { background: #e8734a; transform: scale(1.04); }
+
+  .key-hint {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.3);
+    margin-top: 0.2rem;
+  }
+
+  #controls {
+    margin-top: 0.9rem;
+    display: flex;
+    gap: 1rem;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.04em;
+  }
+
+  .ctrl { display: flex; align-items: center; gap: 0.35rem; }
+  .key {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  /* powder mode flash */
+  @keyframes powderFlash {
+    0%,100% { opacity: 0; }
+    10%,90% { opacity: 1; }
+  }
+  #powder-flash {
+    position: absolute;
+    inset: 0;
+    background: rgba(168, 216, 240, 0.18);
+    pointer-events: none;
+    opacity: 0;
+    border-radius: 16px;
+  }
+  #powder-flash.active {
+    animation: powderFlash 0.5s ease forwards;
+  }
+</style>
+</head>
+<body>
+
+<h1>Powder Day</h1>
+<p class="subtitle">Endless Ski Runner &mdash; Taylor Arave</p>
+
+<div id="game-wrapper">
+  <canvas id="c" width="640" height="280"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-box">
+      <span class="hud-label">Distance</span>
+      <span id="score-display">0 m</span>
+    </div>
+    <div class="hud-box" style="text-align:right">
+      <span class="hud-label">Best</span>
+      <span id="best-display">0 m</span>
+    </div>
+  </div>
+
+  <!-- Powder meter -->
+  <div id="powder-bar-wrap">
+    <span id="powder-label">Powder meter</span>
+    <div id="powder-bar-bg"><div id="powder-bar-fill"></div></div>
+  </div>
+
+  <!-- Powder flash -->
+  <div id="powder-flash"></div>
+
+  <!-- Start screen -->
+  <div class="overlay" id="start-screen">
+    <h2>⛷️ Drop In</h2>
+    <p>Duck low branches and stay on the snow. Fill the powder meter to go invincible for 3 seconds.</p>
+    <button class="play-btn" id="start-btn">Start Skiing</button>
+    <span class="key-hint">Press ↓ to duck</span>
+    <div id="controls">
+      <div class="ctrl"><span class="key">↓</span><span>— Duck</span></div>
+    </div>
+  </div>
+
+  <!-- Game over screen -->
+  <div class="overlay" id="gameover-screen" style="display:none">
+    <h2>💀 Yard Sale</h2>
+    <div class="big-score" id="final-score">0</div>
+    <div class="score-label">meters skied</div>
+    <p id="gameover-msg">Your gear is scattered everywhere.</p>
+    <button class="play-btn" id="restart-btn">Try Again</button>
+    <span class="key-hint">Click to restart</span>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // DOM refs
+  const startScreen   = document.getElementById('start-screen');
+  const gameoverScreen= document.getElementById('gameover-screen');
+  const scoreDisplay  = document.getElementById('score-display');
+  const bestDisplay   = document.getElementById('best-display');
+  const finalScore    = document.getElementById('final-score');
+  const gameoverMsg   = document.getElementById('gameover-msg');
+  const powderFill    = document.getElementById('powder-bar-fill');
+  const powderFlash   = document.getElementById('powder-flash');
+  const startBtn      = document.getElementById('start-btn');
+  const restartBtn    = document.getElementById('restart-btn');
+
+  // ── CONSTANTS ──
+  const GROUND_Y     = H - 52;
+  const SKIER_X      = 90;
+  const GRAVITY      = 0.55;
+  const DUCK_HEIGHT  = 26;
+  const STAND_H      = 38;
+  const SKIER_W      = 22;
+
+  // ── STATE ──
+  let state = 'start'; // start | playing | dead
+  let score, best = 0, speed, frame, obstacles, clouds, snowflakes;
+  let skierY, velY, isDucking;
+  let powderMeter, powderActive, powderTimer;
+  let chaserAnim;
+  let raf;
+
+  // ── MOUNTAIN / PARALLAX LAYERS ──
+  // Layer 1: distant peaks
+  const peaks = [
+    {x:0,pts:[0,180,80,90,160,140,260,70,340,120,440,60,520,110,640,80,640,230,0,230]},
+  ];
+
+  function initGame() {
+    score        = 0;
+    speed        = 5;
+    frame        = 0;
+    obstacles    = [];
+    snowflakes   = Array.from({length:60}, () => mkFlake());
+    clouds       = Array.from({length:4},  () => mkCloud(true));
+    skierY       = GROUND_Y - STAND_H;
+    velY         = 0;
+    isDucking    = false;
+    powderMeter  = 0;
+    powderActive = false;
+    powderTimer  = 0;
+    chaserAnim   = 0;
+    state        = 'playing';
+    gameoverScreen.style.display = 'none';
+    startScreen.style.display    = 'none';
+  }
+
+  function mkFlake() {
+    return {
+      x: Math.random() * W,
+      y: Math.random() * GROUND_Y,
+      r: Math.random() * 2 + 0.5,
+      vy: Math.random() * 0.6 + 0.3,
+      vx: Math.random() * 0.4 - 0.2,
+      alpha: Math.random() * 0.5 + 0.3
+    };
+  }
+
+  function mkCloud(init) {
+    return {
+      x: init ? Math.random() * W : W + 60,
+      y: Math.random() * 60 + 10,
+      w: Math.random() * 80 + 50,
+      h: Math.random() * 24 + 16,
+      spd: Math.random() * 0.4 + 0.2
+    };
+  }
+
+  // ── OBSTACLE TYPES ──
+  // type: low_branch only — duck to pass
+  function spawnObstacle() {
+    return { type:'low_branch', x:W+20, y:GROUND_Y-48, w:80, h:18 };
+  }
+
+  function getSkierRect() {
+    const sh = isDucking ? DUCK_HEIGHT : STAND_H;
+    const sy = isDucking ? GROUND_Y - DUCK_HEIGHT + 4 : skierY;
+    return { x: SKIER_X, y: sy, w: SKIER_W, h: sh };
+  }
+
+  function rectsOverlap(a, b) {
+    const pad = powderActive ? 999 : 0; // invincible = no collision
+    return !(a.x + a.w - pad < b.x || b.x + b.w < a.x + pad ||
+             a.y + a.h - pad < b.y || b.y + b.h < a.y + pad);
+  }
+
+  // ── INPUT ──
+  function duckStart() { if (state === 'playing') isDucking = true; }
+  function duckEnd()   { if (state === 'playing') isDucking = false; }
+
+  document.addEventListener('keydown', e => {
+    const key = (e.key || '').toLowerCase();
+    const duckKeys = ['arrowdown', 'down'];
+
+    if (duckKeys.includes(key) || e.code === 'ArrowDown') {
+      e.preventDefault();
+      duckStart();
+    }
+  });
+  document.addEventListener('keyup', e => {
+    const key = (e.key || '').toLowerCase();
+    const duckKeys = ['arrowdown', 'down'];
+
+    if (duckKeys.includes(key) || e.code === 'ArrowDown') duckEnd();
+  });
+
+  // Prevent buttons from stealing focus so Space always goes to the keydown listener
+  startBtn.addEventListener('click',   () => { startGame(); canvas.focus(); });
+  restartBtn.addEventListener('click', () => { startGame(); canvas.focus(); });
+  startBtn.addEventListener('keydown',   e => { if (e.code === 'Space') { e.preventDefault(); startGame(); } });
+  restartBtn.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); startGame(); } });
+
+  // Touch support
+  let touchStartY = 0;
+  canvas.addEventListener('touchstart', e => {
+    touchStartY = e.touches[0].clientY;
+    duckStart();
+    e.preventDefault();
+  }, {passive:false});
+  canvas.addEventListener('touchend', e => { duckEnd(); }, {passive:false});
+
+  // Focus canvas on load so spacebar works immediately
+  canvas.setAttribute('tabindex', '0');
+  canvas.style.outline = 'none';
+  canvas.focus();
+
+  function startGame() {
+    if (raf) cancelAnimationFrame(raf);
+    initGame();
+    loop();
+  }
+
+  // ── DRAW HELPERS ──
+  function drawMountainBg() {
+    // Sky gradient
+    const sky = ctx.createLinearGradient(0,0,0,GROUND_Y);
+    sky.addColorStop(0, '#b8d4e8');
+    sky.addColorStop(1, '#ddeef8');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0,0,W,GROUND_Y);
+
+    // Far peaks
+    ctx.fillStyle = '#c8dce8';
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y);
+    ctx.lineTo(0, 160); ctx.lineTo(60,100); ctx.lineTo(130,150);
+    ctx.lineTo(200,80);  ctx.lineTo(280,130); ctx.lineTo(360,70);
+    ctx.lineTo(430,115); ctx.lineTo(510,65);  ctx.lineTo(580,100);
+    ctx.lineTo(640,85);  ctx.lineTo(640,GROUND_Y);
+    ctx.closePath(); ctx.fill();
+
+    // Nearer slope
+    ctx.fillStyle = '#daeaf5';
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y);
+    ctx.lineTo(0,190); ctx.lineTo(80,160); ctx.lineTo(160,185);
+    ctx.lineTo(260,145); ctx.lineTo(380,170); ctx.lineTo(480,148);
+    ctx.lineTo(640,162); ctx.lineTo(640,GROUND_Y);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function drawGround() {
+    // Snow ground
+    const grd = ctx.createLinearGradient(0, GROUND_Y, 0, H);
+    grd.addColorStop(0, '#f0f8ff');
+    grd.addColorStop(1, '#d8ecf8');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+
+    // Ground line shadow
+    ctx.strokeStyle = 'rgba(100,150,200,0.25)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y); ctx.lineTo(W, GROUND_Y);
+    ctx.stroke();
+
+    // Ski tracks (two lines running left)
+    ctx.strokeStyle = 'rgba(150,190,220,0.4)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 2; i++) {
+      const ty = GROUND_Y + 8 + i * 8;
+      ctx.beginPath();
+      ctx.setLineDash([12, 8]);
+      ctx.moveTo(0, ty); ctx.lineTo(W, ty);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+
+  function drawCloud(c) {
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, c.w/2, c.h/2, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(c.x - c.w*0.22, c.y + 4, c.w*0.3, c.h*0.42, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(c.x + c.w*0.22, c.y + 5, c.w*0.28, c.h*0.4, 0, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  function drawSnowflake(f) {
+    ctx.globalAlpha = f.alpha;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawLowBranch(o) {
+    ctx.fillStyle = '#4a7c2f';
+    ctx.fillRect(o.x, o.y, o.w, o.h);
+    // Pine needles suggestion
+    ctx.fillStyle = '#3a6020';
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      ctx.moveTo(o.x + i*14, o.y);
+      ctx.lineTo(o.x + i*14 + 7, o.y + o.h + 8);
+      ctx.lineTo(o.x + i*14 + 14, o.y);
+      ctx.fill();
+    }
+    // Snow on branch
+    ctx.fillStyle = 'rgba(240,248,255,0.65)';
+    ctx.fillRect(o.x, o.y, o.w, 5);
+    // Danger indicator
+    ctx.fillStyle = 'rgba(255,100,100,0.55)';
+    ctx.font = 'bold 11px Space Grotesk';
+    ctx.fillText('DUCK!', o.x + 22, o.y - 6);
+  }
+
+  function drawSkier() {
+    const r  = getSkierRect();
+    const cx = r.x + r.w/2;
+    const ground = GROUND_Y;
+
+    // Powder glow when active
+    if (powderActive) {
+      ctx.save();
+      ctx.shadowColor = '#56b4e9';
+      ctx.shadowBlur  = 18;
+    }
+
+    if (isDucking) {
+      // Tucked position
+      ctx.fillStyle = '#e63946'; // red jacket
+      ctx.beginPath();
+      ctx.ellipse(cx, ground - 14, 14, 10, 0, 0, Math.PI*2);
+      ctx.fill();
+      // Head forward
+      ctx.fillStyle = '#f0c27f';
+      ctx.beginPath(); ctx.arc(cx + 10, ground - 18, 7, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#1d3557'; // helmet
+      ctx.beginPath(); ctx.arc(cx + 10, ground - 21, 7, Math.PI, 0); ctx.fill();
+      // Skis flat
+      ctx.fillStyle = '#1d3557';
+      ctx.fillRect(cx - 20, ground - 6, 44, 4);
+    } else {
+      // Standing — body
+      ctx.fillStyle = '#e63946';
+      ctx.fillRect(cx - 6, ground - STAND_H + 10, 12, 20);
+      // Head
+      ctx.fillStyle = '#f0c27f';
+      ctx.beginPath(); ctx.arc(cx, ground - STAND_H + 8, 8, 0, Math.PI*2); ctx.fill();
+      // Helmet
+      ctx.fillStyle = '#1d3557';
+      ctx.beginPath(); ctx.arc(cx, ground - STAND_H + 5, 8, Math.PI, 0); ctx.fill();
+      // Goggles
+      ctx.fillStyle = '#f4a261';
+      ctx.fillRect(cx - 6, ground - STAND_H + 6, 12, 4);
+      // Legs
+      ctx.fillStyle = '#1d3557';
+      ctx.fillRect(cx - 7, ground - 18, 6, 18);
+      ctx.fillRect(cx + 1, ground - 18, 6, 18);
+      // Ski poles
+      ctx.strokeStyle = '#aaa'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx-10, ground-STAND_H+18); ctx.lineTo(cx-18, ground); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx+10, ground-STAND_H+18); ctx.lineTo(cx+18, ground); ctx.stroke();
+      // Skis
+      ctx.fillStyle = '#e63946';
+      ctx.beginPath(); ctx.roundRect(cx - 20, ground - 5, 18, 5, 2); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(cx + 2, ground - 5, 18, 5, 2);  ctx.fill();
+    }
+
+    if (powderActive) ctx.restore();
+  }
+
+  function drawChaser() {
+    const chaseX = SKIER_X - 70 + Math.sin(chaserAnim) * 4;
+    const chaseY = GROUND_Y - STAND_H + 6;
+    const bodyX  = chaseX + 12;
+    const bodyY  = chaseY + 10;
+
+    // Backpacker body
+    ctx.fillStyle = '#4a4a4a';
+    ctx.fillRect(bodyX - 6, bodyY - 4, 12, 20);
+    // Head
+    ctx.fillStyle = '#f0c27f';
+    ctx.beginPath(); ctx.arc(bodyX, bodyY - 12, 8, 0, Math.PI*2); ctx.fill();
+    // Hat
+    ctx.fillStyle = '#2a9d8f';
+    ctx.beginPath(); ctx.arc(bodyX, bodyY - 14, 8, Math.PI, 0); ctx.fill();
+    // Backpack
+    ctx.fillStyle = '#264653';
+    ctx.fillRect(bodyX - 12, bodyY - 2, 18, 24);
+    ctx.fillStyle = '#1b3a47';
+    ctx.fillRect(bodyX - 10, bodyY + 2, 14, 18);
+    // Arms
+    ctx.strokeStyle = '#4a4a4a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(bodyX - 6, bodyY + 2); ctx.lineTo(bodyX - 18, bodyY + 14); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bodyX + 6, bodyY + 2); ctx.lineTo(bodyX + 18, bodyY + 12); ctx.stroke();
+    // Legs
+    ctx.fillStyle = '#4a4a4a';
+    ctx.fillRect(bodyX - 8, bodyY + 16, 6, 12);
+    ctx.fillRect(bodyX + 2, bodyY + 16, 6, 12);
+    // Label flag
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.fillRect(bodyX + 18, bodyY - 24, 76, 22);
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
+    ctx.strokeRect(bodyX + 18, bodyY - 24, 76, 22);
+    ctx.fillStyle = '#000';
+    ctx.font = 'bold 11px Space Grotesk';
+    ctx.textAlign = 'left';
+    ctx.fillText('PEAKBAGGER', bodyX + 22, bodyY - 10);
+  }
+
+  function drawPowderOverlay() {
+    if (!powderActive) return;
+    // Subtle snow shower
+    ctx.fillStyle = 'rgba(168,216,240,0.06)';
+    ctx.fillRect(0,0,W,H);
+  }
+
+  // ── MESSAGES ──
+  const msgs = [
+    "Your gear is scattered everywhere.",
+    "Ski patrol is laughing at you.",
+    "Should've ducked that branch.",
+    "Low branches win this round.",
+    "Ouch — you clipped the branch.",
+    "Big Sky flashbacks intensify.",
+  ];
+
+  // ── MAIN LOOP ──
+  function loop() {
+    frame++;
+    update();
+    draw();
+    raf = requestAnimationFrame(loop);
+  }
+
+  function update() {
+    if (state !== 'playing') return;
+
+    // Speed ramp
+    speed = 5 + score * 0.003;
+    score += speed * 0.05;
+
+    // Skier physics
+    skierY = GROUND_Y - STAND_H;
+    velY = 0;
+
+    // Powder meter
+    if (powderActive) {
+      powderTimer--;
+      powderMeter = (powderTimer / 180) * 100;
+      if (powderTimer <= 0) { powderActive = false; powderMeter = 0; }
+    } else {
+      powderMeter = Math.min(100, powderMeter + 0.08);
+      if (powderMeter >= 100) {
+        powderActive = true;
+        powderTimer  = 180;
+        powderFlash.classList.remove('active');
+        void powderFlash.offsetWidth;
+        powderFlash.classList.add('active');
+      }
+    }
+    powderFill.style.width = powderMeter + '%';
+
+    // Spawn obstacles
+    const gap = Math.max(55, 140 - score * 0.03);
+    if (frame % Math.floor(gap) === 0) {
+      obstacles.push(spawnObstacle());
+    }
+
+    // Move obstacles
+    obstacles.forEach(o => o.x -= speed);
+    obstacles = obstacles.filter(o => o.x + o.w + 10 > 0);
+
+    // Collisions
+    const sr = getSkierRect();
+    for (const o of obstacles) {
+      const or = {x: o.x, y: o.y, w: o.w, h: o.h};
+      if (rectsOverlap(sr, or)) {
+        die();
+        return;
+      }
+    }
+
+    // Chaser animation
+    chaserAnim += 0.05;
+
+    // Snowflakes
+    snowflakes.forEach(f => {
+      f.x -= speed * 0.3 + f.vx;
+      f.y += f.vy;
+      if (f.x < -4 || f.y > GROUND_Y) {
+        f.x = W + 4;
+        f.y = Math.random() * GROUND_Y * 0.8;
+      }
+    });
+
+    // Clouds
+    clouds.forEach(c => {
+      c.x -= c.spd;
+      if (c.x + c.w < 0) Object.assign(c, mkCloud(false));
+    });
+
+    // Update HUD
+    const m = Math.floor(score);
+    scoreDisplay.textContent = m + ' m';
+    if (m > best) { best = m; bestDisplay.textContent = best + ' m'; }
+  }
+
+  function die() {
+    state = 'dead';
+    cancelAnimationFrame(raf);
+    finalScore.textContent = Math.floor(score);
+    gameoverMsg.textContent = msgs[Math.floor(Math.random() * msgs.length)];
+    gameoverScreen.style.display = 'flex';
+  }
+
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+
+    drawMountainBg();
+    clouds.forEach(drawCloud);
+    snowflakes.forEach(drawSnowflake);
+    drawGround();
+    drawChaser();
+    drawPowderOverlay();
+
+    // Obstacles
+    obstacles.forEach(o => drawLowBranch(o));
+
+    drawSkier();
+
+    // Powder mode banner
+    if (powderActive) {
+      ctx.fillStyle = 'rgba(86,180,233,0.18)';
+      ctx.fillRect(0,0,W,26);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 11px Space Grotesk';
+      ctx.textAlign = 'center';
+      ctx.fillText('⚡ POWDER MODE — INVINCIBLE ⚡', W/2, 17);
+      ctx.textAlign = 'left';
+    }
+  }
+
+  // Initial draw of background on start
+  draw();
+
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taylor Arave — Finance & Strategy</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    /* ── TOKENS ── */
+    :root {
+      --ink:       #0f1117;
+      --ink-soft:  #4a4f5e;
+      --rule:      #e2e4ea;
+      --bg:        #f8f9fc;
+      --surface:   #ffffff;
+      --accent:    #1a56db;   /* strong BYU-adjacent navy-blue */
+      --accent-lt: #e8effe;
+      --mono:      'JetBrains Mono', monospace;
+      --serif:     'DM Serif Display', serif;
+      --sans:      'Inter', sans-serif;
+      --max:       860px;
+      --gutter:    clamp(1.25rem, 5vw, 3rem);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 36px;
+      z-index: 100;
+      background: rgba(248,249,252,0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+      padding: 0 var(--gutter);
+    }
+    .nav-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 52px;
+    }
+    .nav-logo {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 1.75rem; list-style: none; }
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 110;
+      background: rgba(248,249,252,0.96);
+      border-bottom: 1px solid var(--rule);
+      padding: 0 var(--gutter);
+      height: 36px;
+      display: flex;
+      align-items: center;
+    }
+    .topbar-inner {
+      max-width: var(--max);
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+    }
+    .topbar a {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: color 0.15s;
+    }
+    .topbar a:hover { color: var(--accent); }
+
+    /* ── HERO ── */
+    .hero {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: clamp(3rem, 10vw, 6rem) var(--gutter) clamp(2rem, 6vw, 4rem);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2rem;
+      align-items: end;
+    }
+    .hero-eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 1rem;
+    }
+    .hero-sub {
+      font-size: 15px;
+      color: var(--ink-soft);
+      max-width: 480px;
+      line-height: 1.7;
+    }
+    .hero-meta {
+      text-align: right;
+    }
+    .profile-img {
+      width: 128px;
+      height: 128px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+      margin: 0 0 1rem auto;
+      box-shadow: 0 8px 20px rgba(15,17,23,0.12);
+      border: 3px solid #fff;
+    }
+    .hero-stat {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-soft);
+      line-height: 2;
+      white-space: nowrap;
+    }
+    .hero-stat strong {
+      display: block;
+      font-family: var(--serif);
+      font-size: 1.6rem;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 var(--gutter);
+    }
+    .divider hr { border: none; border-top: 1px solid var(--rule); }
+
+    /* ── SECTION ── */
+    .section {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: clamp(2rem, 6vw, 3.5rem) var(--gutter);
+    }
+    .section-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--rule);
+    }
+
+    /* ── ENTRY (experience / education) ── */
+    .entry { margin-bottom: 2.25rem; }
+    .entry:last-child { margin-bottom: 0; }
+    .entry-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem;
+      align-items: baseline;
+      margin-bottom: 0.2rem;
+    }
+    .entry-title {
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .entry-date {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+    .entry-org {
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+    .entry ul {
+      padding-left: 1.1rem;
+      color: var(--ink-soft);
+      font-size: 14px;
+    }
+    .entry ul li { margin-bottom: 0.3rem; }
+
+    /* ── PILLS (skills) ── */
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .pill {
+      background: var(--accent-lt);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 0.3rem 0.75rem;
+      border-radius: 99px;
+      font-family: var(--mono);
+    }
+
+    /* ── AWARDS ── */
+    .award-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+    .award-card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 1.1rem 1.25rem;
+    }
+    .award-card .award-icon {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+    .award-card .award-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--ink);
+      margin-bottom: 0.2rem;
+    }
+    .award-card .award-desc {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+    }
+
+    /* ── CONTACT / FOOTER ── */
+    .footer {
+      border-top: 1px solid var(--rule);
+      margin-top: 1rem;
+      padding: clamp(1.5rem, 5vw, 2.5rem) var(--gutter);
+      max-width: var(--max);
+      margin-left: auto;
+      margin-right: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .footer-name {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      color: var(--ink);
+    }
+    .social-links { display: flex; gap: 1rem; }
+    .social-links a {
+      color: var(--ink-soft);
+      font-size: 1rem;
+      transition: color 0.15s;
+      text-decoration: none;
+    }
+    .social-links a:hover { color: var(--accent); }
+    .footer-copy {
+      font-size: 12px;
+      color: var(--ink-soft);
+      font-family: var(--mono);
+    }
+
+    /* ── HIGHLIGHT TAG ── */
+    .tag {
+      display: inline-block;
+      background: var(--ink);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      padding: 0.15rem 0.5rem;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-left: 0.4rem;
+    }
+    .tag.gold { background: #b07d2a; }
+
+    @media (max-width: 600px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-meta { text-align: left; display: flex; gap: 2rem; }
+      .entry-header { grid-template-columns: 1fr; }
+      .entry-date { margin-top: -0.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a href="Game.html" target="_blank" rel="noopener">Play the Ski Game</a>
+      <a href="hobbies.html" target="_blank" rel="noopener">My Hobbies</a>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <a class="nav-logo" href="#"></a>
+      <ul class="nav-links">
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div>
+      <p class="hero-eyebrow">Finance · Strategy · Investment</p>
+      <h1>Taylor D.<br>Arave</h1>
+      <p class="hero-sub">
+        Pre-business student at BYU Marriott School of Business with hands-on experience in wealth management, private credit, and international business strategy. First-place finisher in the BYU Private Credit Case Competition.
+      </p>
+    </div>
+    <div class="hero-meta">
+      <img src="LinkedIn.jpg" alt="Taylor D. Arave" class="profile-img" />
+      <div class="hero-stat">
+        <strong>3.60</strong>
+        GPA / 4.00
+      </div>
+      <div class="hero-stat" style="margin-top:1rem">
+        <strong>Pre-Finance</strong>
+        BYU Marriott School of Business
+      </div>
+    </div>
+  </header>
+
+  <div class="divider"><hr></div>
+
+  <!-- EXPERIENCE -->
+  <section class="section" id="experience">
+    <p class="section-label">Experience</p>
+
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">Wealth Management Intern</span>
+        <span class="entry-date">May 2026 – Present</span>
+      </div>
+      <div class="entry-org">Cypress Wealth Services — Los Angeles, CA &nbsp;·&nbsp; ~$1.34B AUM</div>
+      <ul>
+        <li>Assisting advisors with client portfolio reviews, investment summaries, and financial planning materials.</li>
+        <li>Participating in client meetings to gain exposure to investment strategy and wealth planning processes.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">1st Place — Private Credit Case Competition <span class="tag gold">🏆 1st</span></span>
+        <span class="entry-date">Mar 2026</span>
+      </div>
+      <div class="entry-org">BYU PE/VC Association — Provo, UT</div>
+      <ul>
+        <li>Pitched $1.06B unitranche financing for a take-private LBO of Cheesecake Factory (NYSE: CAKE) at SOFR+5.5%.</li>
+        <li>Built base and downside scenarios projecting $2.36B cumulative FCF and a 4.0× interest coverage ratio.</li>
+        <li>Presented and defended the pitch deck and credit model before a panel of industry judges.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">Participant — Arc'teryx Case Competition</span>
+        <span class="entry-date">Mar 2026</span>
+      </div>
+      <div class="entry-org">BYU — Provo, UT</div>
+      <ul>
+        <li>Assessed Arc'teryx's ability to scale sustainability initiatives while maintaining performance and profitability.</li>
+        <li>Linked retention and technical performance metrics to long-term financial outcomes.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">Administrative Coordinator</span>
+        <span class="entry-date">Oct 2025 – Jan 2026</span>
+      </div>
+      <div class="entry-org">B&R Financial — Boise, ID</div>
+      <ul>
+        <li>Managed outreach to 300+ Medicare clients, coordinating scheduling workflows to support policy retention.</li>
+        <li>Enhanced client record systems and administrative processes, improving accuracy and responsiveness.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">Field Marketing Representative</span>
+        <span class="entry-date">Jun – Sep 2023</span>
+      </div>
+      <div class="entry-org">Performance Windows — Boise, ID</div>
+      <ul>
+        <li>Generated $100K+ in revenue by sourcing homeowner leads and managing direct client outreach.</li>
+        <li>Developed and maintained client relationships to support consistent referral-driven revenue growth.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">Bicycle & Ski Technician</span>
+        <span class="entry-date">Aug 2018 – Aug 2022</span>
+      </div>
+      <div class="entry-org">Boise Gear Collective — Boise, ID</div>
+      <ul>
+        <li>Delivered high-quality repairs with a 50%+ customer return rate, contributing to sustained revenue growth.</li>
+        <li>Acted as brand ambassador at events and demos, boosting sales and customer engagement.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="divider"><hr></div>
+
+  <!-- LEADERSHIP -->
+  <section class="section" id="leadership">
+    <p class="section-label">Leadership & Service</p>
+
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">Volunteer Representative</span>
+        <span class="entry-date">Sep 2023 – Oct 2025</span>
+      </div>
+      <div class="entry-org">The Church of Jesus Christ of Latter-day Saints — Boston, MA</div>
+      <ul>
+        <li>Led weekly training sessions for 190 representatives using performance data insights.</li>
+        <li>Supervised and trained nine teams of 30 individuals, ensuring alignment with organizational goals.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">Youth Mountain Biking Instructor</span>
+        <span class="entry-date">May – Sep 2022</span>
+      </div>
+      <div class="entry-org">Bogus Basin Ski Education Foundation — Boise, ID</div>
+      <ul>
+        <li>Coached youth mountain bikers in group rides of 20+ participants and provided one-on-one mentorship.</li>
+        <li>Athletes achieved multiple top-three race finishes in competitive events.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="divider"><hr></div>
+
+  <!-- EDUCATION -->
+  <section class="section" id="education">
+    <p class="section-label">Education</p>
+
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">Brigham Young University — Marriott School of Business</span>
+        <span class="entry-date">Exp. Apr 2029</span>
+      </div>
+      <div class="entry-org">Pre-Business · Minor in Music · Provo, UT</div>
+      <ul>
+        <li>GPA: 3.60 / 4.00 &nbsp;·&nbsp; SAT: 1350 (94th percentile)</li>
+        <li>BYU Academic Scholarship recipient.</li>
+        <li>Member of BYU Finance Society and Management Consulting Association.</li>
+        <li>Business Fundamentals Study Abroad — Paris, London, Rome: met with executives at McKinsey, PwC, Citigroup, Velocity Capital, Google, Amazon, Boeing, and others.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="divider"><hr></div>
+
+  <!-- SKILLS -->
+  <section class="section" id="skills">
+    <p class="section-label">Skills & Interests</p>
+
+    <p style="font-size:13px;color:var(--ink-soft);margin-bottom:1rem;font-weight:500;letter-spacing:0.04em;">Finance & Analysis</p>
+    <div class="pill-grid" style="margin-bottom:1.5rem">
+      <span class="pill">DCF Modeling</span>
+      <span class="pill">Private Credit</span>
+      <span class="pill">LBO Analysis</span>
+      <span class="pill">WACC / IRR / NPV</span>
+      <span class="pill">Portfolio Review</span>
+      <span class="pill">Credit Underwriting</span>
+      <span class="pill">Financial Planning</span>
+    </div>
+
+    <p style="font-size:13px;color:var(--ink-soft);margin-bottom:1rem;font-weight:500;letter-spacing:0.04em;">Tools & Technology</p>
+    <div class="pill-grid" style="margin-bottom:1.5rem">
+      <span class="pill">Excel / VBA</span>
+      <span class="pill">PowerPoint</span>
+      <span class="pill">Bloomberg (exposure)</span>
+      <span class="pill">HTML / CSS</span>
+    </div>
+
+    <p style="font-size:13px;color:var(--ink-soft);margin-bottom:1rem;font-weight:500;letter-spacing:0.04em;">Beyond the Desk</p>
+    <div class="pill-grid">
+      <span class="pill">Mountain Biking (competitive, 6 yrs)</span>
+      <span class="pill">Backcountry Snowmobiling</span>
+      <span class="pill">Jazz Piano</span>
+      <span class="pill">BYU Men's Chorus</span>
+      <span class="pill">Musical Theatre</span>
+      <span class="pill">Golf</span>
+      <span class="pill">Skiing</span>
+    </div>
+  </section>
+
+  <div class="divider"><hr></div>
+
+  <!-- AWARDS -->
+  <section class="section">
+    <p class="section-label">Awards & Recognition</p>
+    <div class="award-grid">
+      <div class="award-card">
+        <div class="award-icon">🏆</div>
+        <div class="award-title">1st Place — BYU Private Credit Competition</div>
+        <div class="award-desc">$1.06B unitranche financing pitch for Cheesecake Factory LBO, SOFR+5.5%</div>
+      </div>
+      <div class="award-card">
+        <div class="award-icon">🎓</div>
+        <div class="award-title">BYU Academic Scholarship</div>
+        <div class="award-desc">Merit-based scholarship, 3.60 GPA maintained</div>
+      </div>
+      <div class="award-card">
+        <div class="award-icon">🚵</div>
+        <div class="award-title">Nationally Competitive Mountain Biker</div>
+        <div class="award-desc">6 years competing · Sponsored by Transition Bikes, 100%, GoPro</div>
+      </div>
+      <div class="award-card">
+        <div class="award-icon">⛷️</div>
+        <div class="award-title">HS Ski Freeride Title</div>
+        <div class="award-desc">High school freestyle skiing champion</div>
+      </div>
+      <div class="award-card">
+        <div class="award-icon">🎭</div>
+        <div class="award-title">Lead Role — The Little Mermaid</div>
+        <div class="award-desc">Performed Eric in BYU production · Selected member of BYU Men's Chorus</div>
+      </div>
+      <div class="award-card">
+        <div class="award-icon">🌍</div>
+        <div class="award-title">Business Fundamentals Study Abroad</div>
+        <div class="award-desc">Paris · London · Rome · McKinsey, Google, Amazon & more</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER / CONTACT -->
+  <footer class="footer" id="contact">
+    <span class="footer-name">Taylor D. Arave</span>
+    <div class="social-links">
+      <a href="mailto:aravetaylor@gmail.com" title="Email" aria-label="Email">
+        <i class="fa-solid fa-envelope"></i>
+      </a>
+      <a href="https://www.linkedin.com/in/taylor-arave-8386112a7/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn">
+        <i class="fa-brands fa-linkedin"></i>
+      </a>
+      </div>
+    <span class="footer-copy">(208) 954-9093 · Boise, ID</span>
+  </footer>
+
+</body>
+</html>
